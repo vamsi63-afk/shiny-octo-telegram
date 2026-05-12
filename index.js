@@ -55,7 +55,45 @@ if (config.enablePrefix) {
 const client = new Client({ intents });
 
 let isLavalinkConnected = false;
+// Fix Riffy Node initialization error
+const { Node } = require('riffy/build/structures/Node');
+const originalDefineProperty = Object.defineProperty;
 
+Object.defineProperty = function(obj, prop, descriptor) {
+    if (
+        obj instanceof Node &&
+        (prop === 'host' ||
+         prop === 'port' ||
+         prop === 'password' ||
+         prop === 'secure' ||
+         prop === 'identifier')
+    ) {
+        return originalDefineProperty(obj, prop, {
+            value: descriptor.value,
+            writable: true,
+            enumerable: true,
+            configurable: true
+        });
+    }
+
+    try {
+        return originalDefineProperty(obj, prop, descriptor);
+    } catch (e) {
+        if (
+            e instanceof TypeError &&
+            e.message.includes('Invalid property descriptor')
+        ) {
+            return originalDefineProperty(obj, prop, {
+                value: descriptor.value,
+                writable: true,
+                enumerable: true,
+                configurable: true
+            });
+        }
+
+        throw e;
+    }
+};
 const riffy = new Riffy(client, config.lavalink.nodes, {
   send: (payload) => {
     const guild = client.guilds.cache.get(payload.d.guild_id);
