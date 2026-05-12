@@ -56,12 +56,12 @@ const client = new Client({ intents });
 
 let isLavalinkConnected = false;
 // Fix Riffy Node initialization error
-const { Node } = require('riffy/build/structures/Node');
+const RiffyNode = require('riffy/build/structures/Node').Node;
 const originalDefineProperty = Object.defineProperty;
 
 Object.defineProperty = function(obj, prop, descriptor) {
     if (
-        obj instanceof Node &&
+        obj instanceof RiffyNode&&
         (prop === 'host' ||
          prop === 'port' ||
          prop === 'password' ||
@@ -105,7 +105,7 @@ const riffy = new Riffy(client, config.lavalink.nodes, {
 
 // Fix Riffy Node initialization error by overriding the broken defineProperty call
 // This is a workaround for the riffy package bug mentioned in the error
-const { Node } = require('riffy/build/structures/Node');
+const RiffyNode = require('riffy/build/structures/Node').Node;
 const originalDefineProperty = Object.defineProperty;
 Object.defineProperty = function(obj, prop, descriptor) {
     if (obj instanceof Node && (prop === 'host' || prop === 'port' || prop === 'password' || prop === 'secure' || prop === 'identifier')) {
